@@ -1,0 +1,150 @@
+erDiagram
+    RAW_MATERIAL ||--o{ RAW_MATERIAL_PRICE : has_prices
+    SUPPLIER ||--o{ RAW_MATERIAL_PRICE : quotes
+    SITE o|--o{ RAW_MATERIAL_PRICE : optionally_scopes
+
+    RECIPE ||--o{ RECIPE_VERSION : has_versions
+    RECIPE_VERSION ||--o{ RECIPE_COMPONENT : contains
+    RAW_MATERIAL ||--o{ RECIPE_COMPONENT : ingredient
+
+    COST_STRUCTURE ||--o{ COST_STRUCTURE_VERSION : has_versions
+    COST_STRUCTURE_VERSION ||--o{ COST_STRUCTURE_COMPONENT : contains
+    RECIPE_VERSION ||--o{ COST_STRUCTURE_COMPONENT : recipe_basis
+
+    PACKAGING_MATERIAL ||--o{ PACKAGING_COST_MAPPING : mapped
+    BUSINESS_UNIT ||--o{ PACKAGING_COST_MAPPING : classifies
+    SITE ||--o{ PACKAGING_COST_MAPPING : located_at
+    SUPPLIER ||--o{ PACKAGING_COST_MAPPING : selected_supplier
+    COST_STRUCTURE_VERSION ||--o{ PACKAGING_COST_MAPPING : uses_cost_version
+
+    PACKAGING_COST_MAPPING ||--o{ COST_CALCULATION : calculated_for
+    RECIPE_VERSION ||--o{ COST_CALCULATION : calculated_with
+    COST_STRUCTURE_VERSION ||--o{ COST_CALCULATION : costed_with
+    COST_CALCULATION ||--|{ COST_CALCULATION_LINE : explains
+
+    RECIPE_COMPONENT o|--o{ COST_CALCULATION_LINE : ingredient_source
+    RAW_MATERIAL_PRICE o|--o{ COST_CALCULATION_LINE : price_source
+    COST_STRUCTURE_COMPONENT o|--o{ COST_CALCULATION_LINE : charge_source
+
+    RAW_MATERIAL {
+        bigint id PK
+        varchar material_code UK
+        varchar name
+        varchar base_uom
+    }
+
+    SUPPLIER {
+        bigint id PK
+        varchar supplier_code UK
+        varchar display_name
+    }
+
+    SITE {
+        bigint id PK
+        varchar site_code UK
+        varchar name
+    }
+
+    BUSINESS_UNIT {
+        bigint id PK
+        varchar business_unit_code UK
+        varchar name
+    }
+
+    PACKAGING_MATERIAL {
+        bigint id PK
+        varchar material_code UK
+        varchar description
+        varchar finished_uom
+    }
+
+    RAW_MATERIAL_PRICE {
+        bigint id PK
+        bigint raw_material_id FK
+        bigint supplier_id FK
+        bigint site_id FK
+        numeric unit_price
+        varchar currency
+        date effective_from
+        date effective_to
+    }
+
+    RECIPE {
+        bigint id PK
+        varchar recipe_code UK
+        varchar name
+    }
+
+    RECIPE_VERSION {
+        bigint id PK
+        bigint recipe_id FK
+        integer version_number
+        date effective_from
+        date effective_to
+    }
+
+    RECIPE_COMPONENT {
+        bigint id PK
+        bigint recipe_version_id FK
+        bigint raw_material_id FK
+        numeric percentage
+        integer sequence_number
+    }
+
+    COST_STRUCTURE {
+        bigint id PK
+        varchar cost_structure_code UK
+        varchar name
+    }
+
+    COST_STRUCTURE_VERSION {
+        bigint id PK
+        bigint cost_structure_id FK
+        integer version_number
+        varchar currency
+        date effective_from
+        date effective_to
+    }
+
+    COST_STRUCTURE_COMPONENT {
+        bigint id PK
+        bigint cost_structure_version_id FK
+        bigint recipe_version_id FK
+        varchar component_type
+        numeric value
+    }
+
+    PACKAGING_COST_MAPPING {
+        bigint id PK
+        varchar mapping_code UK
+        bigint packaging_material_id FK
+        bigint business_unit_id FK
+        bigint site_id FK
+        bigint supplier_id FK
+        bigint cost_structure_version_id FK
+        date effective_from
+        date effective_to
+    }
+
+    COST_CALCULATION {
+        bigint id PK
+        bigint mapping_id FK
+        bigint recipe_version_id FK
+        bigint cost_structure_version_id FK
+        date effective_on
+        numeric total_cost
+        jsonb input_snapshot
+        varchar formula_version
+        timestamptz calculated_at
+    }
+
+    COST_CALCULATION_LINE {
+        bigint id PK
+        bigint cost_calculation_id FK
+        bigint recipe_component_id FK
+        bigint raw_material_price_id FK
+        bigint cost_structure_component_id FK
+        integer line_number
+        numeric amount
+        jsonb line_snapshot
+    }
