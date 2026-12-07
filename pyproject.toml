@@ -7,7 +7,12 @@ name = "pkg-cost-ai-copilot"
 version = "0.1.0"
 description = "An educational packaging material cost analytics project"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "SQLAlchemy>=2.0,<3.0",
+    "alembic>=1.13,<2.0",
+    "psycopg[binary]>=3.2,<4.0",
+    "python-dotenv>=1.0,<2.0",
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]

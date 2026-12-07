@@ -45,6 +45,7 @@ model.
 | `site_code` | `VARCHAR(32)` | Unique, required | Fictional site code |
 | `name` | `VARCHAR(160)` | Required | Fictional site name |
 | `active` | `BOOLEAN` | Required | Whether available for new use |
+| `created_at` | `TIMESTAMPTZ` | Required | Record creation time |
 
 ### `business_unit`
 
@@ -54,6 +55,7 @@ model.
 | `business_unit_code` | `VARCHAR(32)` | Unique, required | Fictional unit code |
 | `name` | `VARCHAR(160)` | Required | Business classification |
 | `active` | `BOOLEAN` | Required | Whether available for new use |
+| `created_at` | `TIMESTAMPTZ` | Required | Record creation time |
 
 ### `packaging_material`
 
