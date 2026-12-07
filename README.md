@@ -35,7 +35,8 @@ than replace the calculations.
 - pytest for automated tests
 - A planned API layer, application services, domain rules, repositories, and
   AI components
-- PostgreSQL with pgvector is a planned database foundation for a later step
+- PostgreSQL 16 with pgvector 0.8.7 for relational storage and future vector
+  search
 
 The intended flow is for an API to validate a request, application services
 to coordinate work, repositories to retrieve data, domain logic to apply
@@ -53,7 +54,20 @@ business rules, and the AI layer to explain verified results.
 - `tests/`: automated tests
 - `data/synthetic/`: fictional datasets only
 - `docs/architecture/` and `docs/decisions/`: architecture notes and decisions
+- `infra/postgres/init/`: PostgreSQL initialization scripts
+- `compose.yaml`: local PostgreSQL and pgvector service
 - `scripts/`: local helper scripts
+
+## Database foundation
+
+PostgreSQL stores structured records and supports SQL queries. pgvector is a
+PostgreSQL extension that adds vector storage and similarity search, allowing
+the future application to keep structured data and embeddings in one database.
+Docker Compose describes and starts the database service and its persistent
+volume without requiring PostgreSQL to be installed directly on the host.
+
+The database port is bound to `127.0.0.1` so it is accessible from this
+machine, not exposed on external network interfaces.
 
 ## Local setup
 
@@ -67,6 +81,39 @@ python -m pip install -e ".[dev]"
 python -m pytest
 ```
 
+If `.env` does not already exist, create it from the example:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Set a local-only value for `POSTGRES_PASSWORD` in `.env`. Never commit `.env`;
+the example file contains placeholders only. Validate and start PostgreSQL:
+
+```powershell
+docker compose config --quiet
+docker compose up -d db
+docker compose ps
+docker compose logs db
+```
+
+Connect using the configured database and user:
+
+```powershell
+docker compose exec db psql -U pkg_cost_dev -d pkg_cost_ai
+```
+
+At the `psql` prompt, verify PostgreSQL and pgvector:
+
+```sql
+SELECT version();
+SELECT extname, extversion FROM pg_extension WHERE extname = 'vector';
+```
+
+To stop the service while preserving database data, run `docker compose down`.
+Avoid `docker compose down -v` unless you intentionally want to delete the
+database volume.
+
 For a new local checkout, initialize Git with:
 
 ```powershell
@@ -74,5 +121,5 @@ git init -b main
 git status
 ```
 
-No database, LLM credentials, or external service is required for this
+No LLM credentials or external application services are required for this
 foundation.
