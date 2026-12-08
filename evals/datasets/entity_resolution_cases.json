@@ -1,0 +1,104 @@
+[
+  {
+    "id": "polymer_resin_typo",
+    "query": "POLYMAR RESN",
+    "expected_matched_code": "RM-SYN-002",
+    "expected_review_status": "NEEDS_REVIEW",
+    "candidates": [
+      {"code": "RM-SYN-002", "canonical_text": "POLYMER RESIN"},
+      {"code": "RM-SYN-001", "canonical_text": "POLYESTER FILM"},
+      {"code": "RM-SYN-003", "canonical_text": "BARRIER FOIL"}
+    ]
+  },
+  {
+    "id": "pet_film_abbreviation",
+    "query": "10 MIC PET FLM",
+    "expected_matched_code": "RM-SYN-001",
+    "expected_review_status": "NEEDS_REVIEW",
+    "candidates": [
+      {"code": "RM-SYN-001", "canonical_text": "10 MIC PET FILM POLYESTER"},
+      {"code": "RM-SYN-004", "canonical_text": "LAMINATING ADHESIVE"},
+      {"code": "RM-SYN-003", "canonical_text": "BARRIER FOIL"}
+    ]
+  },
+  {
+    "id": "supplier_typo",
+    "query": "APEX SYNTHETIC",
+    "expected_matched_code": "SUP-SYN-001",
+    "expected_review_status": "AUTO_MATCHED",
+    "candidates": [
+      {"code": "SUP-SYN-001", "canonical_text": "APEX SYNTHETIC FILMS"},
+      {"code": "SUP-SYN-002", "canonical_text": "CREST POLYMERS LTD"}
+    ]
+  },
+  {
+    "id": "site_typo",
+    "query": "NORTH PLNT",
+    "expected_matched_code": "SITE-SYN-001",
+    "expected_review_status": "NEEDS_REVIEW",
+    "candidates": [
+      {"code": "SITE-SYN-001", "canonical_text": "NORTH PACKAGING PLANT"},
+      {"code": "SITE-SYN-002", "canonical_text": "WEST PACKAGING PLANT"}
+    ]
+  },
+  {
+    "id": "exact_raw_material_code",
+    "query": "RM-SYN-001",
+    "expected_matched_code": "RM-SYN-001",
+    "expected_review_status": "AUTO_MATCHED",
+    "candidates": [
+      {"code": "RM-SYN-001", "canonical_text": "RM-SYN-001 POLYESTER FILM"},
+      {"code": "RM-SYN-002", "canonical_text": "RM-SYN-002 POLYMER RESIN"}
+    ]
+  },
+  {
+    "id": "supplier_ambiguous",
+    "query": "APEX",
+    "expected_matched_code": null,
+    "expected_review_status": "NEEDS_REVIEW",
+    "candidates": [
+      {"code": "SUP-SYN-001", "canonical_text": "APEX SYNTHETIC"},
+      {"code": "SUP-SYN-003", "canonical_text": "APEX SYNTHETIC MATERIALS"}
+    ]
+  },
+  {
+    "id": "exact_foil_label",
+    "query": "BARRIER FOIL",
+    "expected_matched_code": "RM-SYN-003",
+    "expected_review_status": "AUTO_MATCHED",
+    "candidates": [
+      {"code": "RM-SYN-003", "canonical_text": "BARRIER FOIL"},
+      {"code": "RM-SYN-005", "canonical_text": "SOLVENT INK"}
+    ]
+  },
+  {
+    "id": "site_spacing_typo",
+    "query": "WEST PAKAGING PLANT",
+    "expected_matched_code": "SITE-SYN-002",
+    "expected_review_status": "NEEDS_REVIEW",
+    "candidates": [
+      {"code": "SITE-SYN-002", "canonical_text": "WEST PACKAGING PLANT"},
+      {"code": "SITE-SYN-001", "canonical_text": "NORTH PACKAGING PLANT"}
+    ]
+  },
+  {
+    "id": "supplier_spelling_typo",
+    "query": "CREST POLIMERS",
+    "expected_matched_code": "SUP-SYN-002",
+    "expected_review_status": "NEEDS_REVIEW",
+    "candidates": [
+      {"code": "SUP-SYN-002", "canonical_text": "CREST POLYMERS LTD"},
+      {"code": "SUP-SYN-001", "canonical_text": "APEX SYNTHETIC FILMS"}
+    ]
+  },
+  {
+    "id": "unmatched_material",
+    "query": "UNMATCHED SOLVENT",
+    "expected_matched_code": null,
+    "expected_review_status": "NEEDS_REVIEW",
+    "candidates": [
+      {"code": "RM-SYN-005", "canonical_text": "SOLVENT INK"},
+      {"code": "RM-SYN-004", "canonical_text": "LAMINATING ADHESIVE"}
+    ]
+  }
+]

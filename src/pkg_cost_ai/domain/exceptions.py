@@ -17,5 +17,9 @@ class PriceResolutionError(DomainError):
     """Raised when exactly one effective material price cannot be resolved."""
 
 
+class InvalidQuoteReviewError(DomainError):
+    """Raised when a quote review or price commit violates workflow rules."""
+
+
 class InvalidMappingError(DomainError):
     """Raised when a mapping is missing, inactive, or not effective."""

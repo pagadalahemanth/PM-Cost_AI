@@ -1,12 +1,11 @@
 from datetime import date
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import create_engine, select
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, sessionmaker
 
-from pkg_cost_ai.core.config import DatabaseConfigurationError
-from pkg_cost_ai.core.database import create_database_engine
+from pkg_cost_ai.core.config import DatabaseConfigurationError, get_database_url
 from pkg_cost_ai.infrastructure.database.models import (
     CostCalculation,
     CostCalculationLine,
@@ -18,7 +17,11 @@ from pkg_cost_ai.services import CostingService
 @pytest.mark.integration
 def test_costing_service_persists_calculation_and_lines_transactionally():
     try:
-        engine = create_database_engine()
+        engine = create_engine(
+            get_database_url(),
+            connect_args={"connect_timeout": 3},
+            pool_pre_ping=True,
+        )
     except DatabaseConfigurationError as error:
         pytest.skip(f"Local PostgreSQL is not configured: {error}")
 

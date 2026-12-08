@@ -283,7 +283,7 @@ def _add_cost_structures(
     }
 
     version_specs = (
-        ("CS-SYN-001", 1, date(2026, 1, 1), None),
+        ("CS-SYN-001", 1, date(2026, 1, 1), date(2026, 3, 1)),
         ("CS-SYN-001", 2, date(2026, 3, 1), None),
         ("CS-SYN-002", 1, date(2026, 1, 1), None),
     )
@@ -320,10 +320,22 @@ def _add_cost_structures(
             "KG",
         ),
         _make_component(
-            version_one, "CONVERSION", "CONVERSION", "FIXED_AMOUNT", "1.200000", 2, unit_of_measure="EA"
+            version_one,
+            "CONVERSION",
+            "CONVERSION",
+            "FIXED_AMOUNT",
+            "1.200000",
+            2,
+            unit_of_measure="EA",
         ),
         _make_component(
-            version_one, "LABOUR", "LABOUR", "FIXED_AMOUNT", "0.450000", 3, unit_of_measure="EA"
+            version_one,
+            "LABOUR",
+            "LABOUR",
+            "FIXED_AMOUNT",
+            "0.450000",
+            3,
+            unit_of_measure="EA",
         ),
         _make_component(
             version_one,
@@ -334,7 +346,13 @@ def _add_cost_structures(
             4,
         ),
         _make_component(
-            version_one, "FREIGHT", "FREIGHT", "FIXED_AMOUNT", "0.300000", 5, unit_of_measure="EA"
+            version_one,
+            "FREIGHT",
+            "FREIGHT",
+            "FIXED_AMOUNT",
+            "0.300000",
+            5,
+            unit_of_measure="EA",
         ),
         _make_component(
             version_two,
@@ -347,10 +365,22 @@ def _add_cost_structures(
             "KG",
         ),
         _make_component(
-            version_two, "CONVERSION", "CONVERSION", "FIXED_AMOUNT", "1.350000", 2, unit_of_measure="EA"
+            version_two,
+            "CONVERSION",
+            "CONVERSION",
+            "FIXED_AMOUNT",
+            "1.350000",
+            2,
+            unit_of_measure="EA",
         ),
         _make_component(
-            version_two, "LABOUR", "LABOUR", "FIXED_AMOUNT", "0.450000", 3, unit_of_measure="EA"
+            version_two,
+            "LABOUR",
+            "LABOUR",
+            "FIXED_AMOUNT",
+            "0.450000",
+            3,
+            unit_of_measure="EA",
         ),
         _make_component(
             version_two,
@@ -361,7 +391,13 @@ def _add_cost_structures(
             4,
         ),
         _make_component(
-            version_two, "FREIGHT", "FREIGHT", "FIXED_AMOUNT", "0.300000", 5, unit_of_measure="EA"
+            version_two,
+            "FREIGHT",
+            "FREIGHT",
+            "FIXED_AMOUNT",
+            "0.300000",
+            5,
+            unit_of_measure="EA",
         ),
         _make_component(
             dry_roll,
@@ -411,6 +447,7 @@ def _add_mappings(
                 supplier_id=ids["supplier"]["SUP-SYN-001"],
                 cost_structure_version_id=version_ids[("CS-SYN-001", 1)],
                 effective_from=date(2026, 1, 1),
+                effective_to=date(2026, 3, 1),
                 status="ACTIVE",
             ),
             PackagingCostMapping(
@@ -426,6 +463,16 @@ def _add_mappings(
             PackagingCostMapping(
                 mapping_code="MAP-SYN-003",
                 packaging_material_id=ids["packaging_material"]["PKG-SYN-003"],
+                business_unit_id=ids["business_unit"]["BU-SYN-001"],
+                site_id=ids["site"]["SITE-SYN-001"],
+                supplier_id=ids["supplier"]["SUP-SYN-001"],
+                cost_structure_version_id=version_ids[("CS-SYN-001", 2)],
+                effective_from=date(2026, 3, 1),
+                status="ACTIVE",
+            ),
+            PackagingCostMapping(
+                mapping_code="MAP-SYN-004",
+                packaging_material_id=ids["packaging_material"]["PKG-SYN-001"],
                 business_unit_id=ids["business_unit"]["BU-SYN-001"],
                 site_id=ids["site"]["SITE-SYN-001"],
                 supplier_id=ids["supplier"]["SUP-SYN-001"],

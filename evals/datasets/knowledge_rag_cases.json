@@ -1,0 +1,44 @@
+[
+  {
+    "id": "recipe_basis",
+    "query": "What is the recipe basis quantity and how are component percentages applied?",
+    "expected_doc_code": "01_FORMULA_SPECIFICATION",
+    "expected_section_heading": "Recipe basis"
+  },
+  {
+    "id": "component_methods",
+    "query": "Explain fixed amount rate per unit and percentage of subtotal cost methods.",
+    "expected_doc_code": "01_FORMULA_SPECIFICATION",
+    "expected_section_heading": "Supported cost component methods"
+  },
+  {
+    "id": "cost_rounding",
+    "query": "How are calculated cost amounts rounded and traced?",
+    "expected_doc_code": "01_FORMULA_SPECIFICATION",
+    "expected_section_heading": "Rounding and traceability"
+  },
+  {
+    "id": "approval_bands",
+    "query": "What are the 5 percent and 10 percent variance approval bands?",
+    "expected_doc_code": "02_VARIANCE_AND_APPROVAL_GOVERNANCE",
+    "expected_section_heading": "Variance approval bands"
+  },
+  {
+    "id": "variance_drivers",
+    "query": "How are material price and formulation quantity effects separated?",
+    "expected_doc_code": "02_VARIANCE_AND_APPROVAL_GOVERNANCE",
+    "expected_section_heading": "Price and formulation effects"
+  },
+  {
+    "id": "quote_review",
+    "query": "When do ambiguous quotation matches require a human review before commit?",
+    "expected_doc_code": "03_QUOTATION_INGESTION_SOP",
+    "expected_section_heading": "Human review and commit"
+  },
+  {
+    "id": "quote_effective_dates_privacy",
+    "query": "How should effective dates and quotation privacy be handled?",
+    "expected_doc_code": "03_QUOTATION_INGESTION_SOP",
+    "expected_section_heading": "Effective dates and privacy"
+  }
+]

@@ -23,9 +23,27 @@ from pkg_cost_ai.infrastructure.database.models.calculations import (
     CostCalculationLine,
     PackagingCostMapping,
 )
+from pkg_cost_ai.infrastructure.database.models.ingestion import (
+    CatalogEmbedding,
+    QuoteIngestionBatch,
+    QuoteIngestionItem,
+)
+from pkg_cost_ai.infrastructure.database.models.knowledge import (
+    KnowledgeChunk,
+    KnowledgeDocument,
+)
+from pkg_cost_ai.infrastructure.database.models.chat import (
+    ChatMessage,
+    ChatSession,
+)
+from pkg_cost_ai.infrastructure.database.models.telemetry import AiExecutionLog
 
 __all__ = [
     "BusinessUnit",
+    "CatalogEmbedding",
+    "ChatMessage",
+    "ChatSession",
+    "AiExecutionLog",
     "CostCalculation",
     "CostCalculationLine",
     "CostStructure",
@@ -33,8 +51,12 @@ __all__ = [
     "CostStructureVersion",
     "PackagingMaterial",
     "PackagingCostMapping",
+    "KnowledgeChunk",
+    "KnowledgeDocument",
     "RawMaterial",
     "RawMaterialPrice",
+    "QuoteIngestionBatch",
+    "QuoteIngestionItem",
     "Recipe",
     "RecipeComponent",
     "RecipeVersion",

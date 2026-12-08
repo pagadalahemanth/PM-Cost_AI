@@ -33,3 +33,4 @@ data/private/
 data/raw/
 logs/
 *.log
+evals/latest_report.json

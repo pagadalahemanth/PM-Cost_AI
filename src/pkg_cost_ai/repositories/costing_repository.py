@@ -1,8 +1,9 @@
 """SQLAlchemy persistence for cost calculation inputs and results."""
 
 from datetime import date
+from typing import Any
 
-from sqlalchemy import or_, select
+from sqlalchemy import distinct, func, or_, select
 from sqlalchemy.orm import Session
 
 from pkg_cost_ai.domain.cost_calculator import (
@@ -14,6 +15,10 @@ from pkg_cost_ai.domain.cost_calculator import (
     RecipeComponentInput,
     RecipeVersionInput,
     is_effective_on,
+)
+from pkg_cost_ai.domain.variance import (
+    CalculationLineRecord,
+    CalculationRecord,
 )
 from pkg_cost_ai.domain.exceptions import (
     InvalidCostStructureError,
@@ -53,7 +58,9 @@ class CostingRepository:
         """Load a mapping and all effective inputs needed by the domain layer."""
         mapping = self._session.get(PackagingCostMapping, mapping_id)
         if mapping is None:
-            raise InvalidMappingError(f"Packaging cost mapping {mapping_id} was not found.")
+            raise InvalidMappingError(
+                f"Packaging cost mapping {mapping_id} was not found."
+            )
         if mapping.status != "ACTIVE" or not is_effective_on(
             mapping.effective_from,
             mapping.effective_to,
@@ -140,7 +147,9 @@ class CostingRepository:
                 .order_by(RecipeComponent.sequence_number)
             ).all()
         )
-        raw_material_ids = {component.raw_material_id for component in recipe_components}
+        raw_material_ids = {
+            component.raw_material_id for component in recipe_components
+        }
         raw_materials = self._session.scalars(
             select(RawMaterial).where(RawMaterial.id.in_(raw_material_ids))
         ).all()
@@ -323,3 +332,224 @@ class CostingRepository:
                 )
             ).all()
         )
+
+    def get_calculation_record(
+        self,
+        calculation_id: int,
+    ) -> CalculationRecord | None:
+        """Load a persisted calculation with its business context and lines."""
+        row = self._session.execute(
+            select(
+                CostCalculation,
+                PackagingCostMapping,
+                PackagingMaterial,
+                Site,
+                Supplier,
+            )
+            .join(
+                PackagingCostMapping,
+                PackagingCostMapping.id == CostCalculation.mapping_id,
+            )
+            .join(
+                PackagingMaterial,
+                PackagingMaterial.id == PackagingCostMapping.packaging_material_id,
+            )
+            .join(Site, Site.id == PackagingCostMapping.site_id)
+            .join(Supplier, Supplier.id == PackagingCostMapping.supplier_id)
+            .where(CostCalculation.id == calculation_id)
+        ).one_or_none()
+        if row is None:
+            return None
+
+        calculation, mapping, packaging_material, site, supplier = row
+        lines = self._session.scalars(
+            select(CostCalculationLine)
+            .where(CostCalculationLine.cost_calculation_id == calculation.id)
+            .order_by(CostCalculationLine.line_number)
+        ).all()
+        return CalculationRecord(
+            calculation_id=calculation.id,
+            mapping_id=mapping.id,
+            mapping_code=mapping.mapping_code,
+            packaging_material_code=packaging_material.material_code,
+            packaging_description=packaging_material.description,
+            site_code=site.site_code,
+            supplier_code=supplier.supplier_code,
+            recipe_version_id=calculation.recipe_version_id,
+            cost_structure_version_id=calculation.cost_structure_version_id,
+            effective_on=calculation.effective_on,
+            total_cost=calculation.total_cost,
+            currency=calculation.currency,
+            input_snapshot=calculation.input_snapshot,
+            lines=tuple(
+                CalculationLineRecord(
+                    line_number=line.line_number,
+                    component_type=line.component_type,
+                    description_snapshot=line.description_snapshot,
+                    quantity=line.quantity,
+                    unit_of_measure=line.unit_of_measure,
+                    unit_rate=line.unit_rate,
+                    amount=line.amount,
+                    recipe_component_id=line.recipe_component_id,
+                    raw_material_price_id=line.raw_material_price_id,
+                    cost_structure_component_id=line.cost_structure_component_id,
+                    line_snapshot=line.line_snapshot,
+                )
+                for line in lines
+            ),
+        )
+
+    def get_latest_calculation_for_mapping_date(
+        self,
+        mapping_id: int,
+        effective_on: date,
+    ) -> CalculationRecord | None:
+        """Load the newest calculation for a mapping and business date."""
+        calculation_id = self._session.scalar(
+            select(CostCalculation.id)
+            .where(
+                CostCalculation.mapping_id == mapping_id,
+                CostCalculation.effective_on == effective_on,
+            )
+            .order_by(
+                CostCalculation.calculated_at.desc(),
+                CostCalculation.id.desc(),
+            )
+            .limit(1)
+        )
+        if calculation_id is None:
+            return None
+        return self.get_calculation_record(calculation_id)
+
+    def list_mappings_summary(
+        self,
+        packaging_material_code: str | None = None,
+    ) -> list[dict[str, Any]]:
+        """Return active mappings and their main business identifiers."""
+        statement = (
+            select(
+                PackagingCostMapping.id,
+                PackagingCostMapping.mapping_code,
+                PackagingMaterial.material_code,
+                PackagingMaterial.description,
+                Site.site_code,
+                Supplier.supplier_code,
+                PackagingCostMapping.effective_from,
+                PackagingCostMapping.effective_to,
+            )
+            .join(
+                PackagingMaterial,
+                PackagingMaterial.id == PackagingCostMapping.packaging_material_id,
+            )
+            .join(Site, Site.id == PackagingCostMapping.site_id)
+            .join(Supplier, Supplier.id == PackagingCostMapping.supplier_id)
+            .where(PackagingCostMapping.status == "ACTIVE")
+            .order_by(PackagingCostMapping.id)
+        )
+        if packaging_material_code is not None:
+            statement = statement.where(
+                PackagingMaterial.material_code == packaging_material_code
+            )
+        return [
+            {
+                "mapping_id": mapping_id,
+                "mapping_code": mapping_code,
+                "packaging_material_code": material_code,
+                "packaging_description": description,
+                "site_code": site_code,
+                "supplier_code": supplier_code,
+                "effective_from": effective_from,
+                "effective_to": effective_to,
+            }
+            for (
+                mapping_id,
+                mapping_code,
+                material_code,
+                description,
+                site_code,
+                supplier_code,
+                effective_from,
+                effective_to,
+            ) in self._session.execute(statement)
+        ]
+
+    def list_active_mapping_ids_for_both_dates(
+        self,
+        baseline_date: date,
+        current_date: date,
+    ) -> list[int]:
+        """Return active mapping IDs with calculations on both dates."""
+        required_date_count = len({baseline_date, current_date})
+        return list(
+            self._session.scalars(
+                select(PackagingCostMapping.id)
+                .join(
+                    CostCalculation,
+                    CostCalculation.mapping_id == PackagingCostMapping.id,
+                )
+                .where(
+                    PackagingCostMapping.status == "ACTIVE",
+                    CostCalculation.effective_on.in_(
+                        {baseline_date, current_date}
+                    ),
+                )
+                .group_by(PackagingCostMapping.id)
+                .having(
+                    func.count(distinct(CostCalculation.effective_on))
+                    == required_date_count
+                )
+                .order_by(PackagingCostMapping.id)
+            ).all()
+        )
+
+    def get_raw_material_price_history(
+        self,
+        material_code: str,
+    ) -> list[dict[str, Any]]:
+        """Return effective-dated price records for one material."""
+        rows = self._session.execute(
+            select(RawMaterialPrice, RawMaterial, Supplier, Site)
+            .join(RawMaterial, RawMaterial.id == RawMaterialPrice.raw_material_id)
+            .join(Supplier, Supplier.id == RawMaterialPrice.supplier_id)
+            .outerjoin(Site, Site.id == RawMaterialPrice.site_id)
+            .where(RawMaterial.material_code == material_code)
+            .order_by(RawMaterialPrice.effective_from, RawMaterialPrice.id)
+        ).all()
+        return [
+            {
+                "price_id": price.id,
+                "material_code": material.material_code,
+                "material_name": material.name,
+                "supplier_code": supplier.supplier_code,
+                "site_code": site.site_code if site is not None else None,
+                "unit_price": price.unit_price,
+                "currency": price.currency,
+                "unit_of_measure": price.unit_of_measure,
+                "effective_from": price.effective_from,
+                "effective_to": price.effective_to,
+            }
+            for price, material, supplier, site in rows
+        ]
+
+    def list_calculation_records_for_mapping_date(
+        self,
+        mapping_id: int,
+        effective_on: date,
+    ) -> list[CalculationRecord]:
+        """Load all saved calculations for a mapping and business date."""
+        calculation_ids = self._session.scalars(
+            select(CostCalculation.id)
+            .where(
+                CostCalculation.mapping_id == mapping_id,
+                CostCalculation.effective_on == effective_on,
+            )
+            .order_by(
+                CostCalculation.calculated_at.desc(),
+                CostCalculation.id.desc(),
+            )
+        ).all()
+        records = [
+            self.get_calculation_record(calculation_id)
+            for calculation_id in calculation_ids
+        ]
+        return [record for record in records if record is not None]
