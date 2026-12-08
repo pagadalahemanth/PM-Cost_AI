@@ -9,8 +9,18 @@ from pkg_cost_ai.core.config import get_database_url
 from pkg_cost_ai.infrastructure.database.base import Base
 from pkg_cost_ai.infrastructure.database.models import (
     BusinessUnit,
+    CostCalculation,
+    CostCalculationLine,
+    CostStructure,
+    CostStructureComponent,
+    CostStructureVersion,
     PackagingMaterial,
+    PackagingCostMapping,
     RawMaterial,
+    RawMaterialPrice,
+    Recipe,
+    RecipeComponent,
+    RecipeVersion,
     Site,
     Supplier,
 )

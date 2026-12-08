@@ -1,9 +1,11 @@
 # Conceptual domain model
 
-This is a proposed, independently designed model for a synthetic packaging
-costing application. It describes domain entities and relationships, not
-implemented database tables. Internal identifiers are generated surrogate
-keys; readable business codes are separate, unique attributes.
+This independently designed model describes domain entities and relationships
+for a synthetic packaging costing application. SQLAlchemy models and Alembic
+migrations implement the relational schema; domain rules enforce cross-row
+calculation requirements such as recipe percentages totaling 100%. Internal
+identifiers are generated surrogate keys; readable business codes are
+separate, unique attributes.
 
 ## Master data
 

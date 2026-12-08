@@ -44,7 +44,7 @@ EXPECTED_STRING_COLUMNS = {
 
 
 def test_all_master_models_are_importable_and_registered():
-    assert set(Base.metadata.tables) == set(EXPECTED_MODELS)
+    assert set(EXPECTED_MODELS).issubset(Base.metadata.tables)
     assert all(
         model.__table__.name == table_name
         for table_name, (model, _) in EXPECTED_MODELS.items()

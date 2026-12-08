@@ -24,10 +24,9 @@ independently developed.
 - **Formula and policy RAG:** retrieve relevant synthetic policies and
   formulas, and support what-if exploration.
 
-These are future capabilities; this initial foundation does not implement
-them. Cost calculations will be deterministic Python logic, data retrieval
-will provide verified facts, and AI will be used to explain those facts rather
-than replace the calculations.
+These AI capabilities are future work. The deterministic calculation engine
+and synthetic relational costing workflow are implemented; future AI will
+explain retrieved calculation facts rather than replace the calculations.
 
 ## Planned architecture and technology
 
@@ -68,6 +67,21 @@ volume without requiring PostgreSQL to be installed directly on the host.
 
 The database port is bound to `127.0.0.1` so it is accessible from this
 machine, not exposed on external network interfaces.
+
+SQLAlchemy models and Alembic migrations define the relational schema. After
+starting PostgreSQL and configuring `.env`, apply the current schema with:
+
+```powershell
+alembic upgrade head
+```
+
+The current migrations create master data, material pricing, recipes, cost
+structures, packaging mappings, and immutable cost calculations.
+
+Costing uses pure Python `Decimal` calculations with six-place
+`ROUND_HALF_UP` rounding. Repositories load effective-dated inputs and persist
+immutable calculation snapshots; the synthetic dataset can be created with
+`python scripts/seed_synthetic_data.py`.
 
 ## Local setup
 
